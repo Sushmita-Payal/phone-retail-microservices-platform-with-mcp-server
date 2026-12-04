@@ -1,0 +1,26 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: store-service
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/store_db}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+      cache-null-values: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,caches
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
