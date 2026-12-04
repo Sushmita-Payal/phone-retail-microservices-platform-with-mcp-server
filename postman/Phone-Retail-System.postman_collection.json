@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "Phone Retail System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "keycloakUrl", "value": "http://localhost:8180"},
+    {"key": "adminUsername", "value": ""},
+    {"key": "adminPassword", "value": ""},
+    {"key": "token", "value": ""},
+    {"key": "orderId", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Get Admin Token",
+          "event": [{"listen": "test", "script": {"exec": ["pm.collectionVariables.set('token', pm.response.json().access_token);"]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {"mode": "urlencoded", "urlencoded": [
+              {"key": "client_id", "value": "phone-retail-ui"},
+              {"key": "username", "value": "{{adminUsername}}"},
+              {"key": "password", "value": "{{adminPassword}}"},
+              {"key": "grant_type", "value": "password"}
+            ]},
+            "url": "{{keycloakUrl}}/realms/phone-retail/protocol/openid-connect/token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog and Inventory",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"productId\": \"PHONE-101\",\n  \"name\": \"Galaxy Demo\",\n  \"brand\": \"Samsung\",\n  \"description\": \"Demo phone\",\n  \"price\": 74999,\n  \"active\": true\n}"},
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "Add Inventory",
+          "request": {
+            "method": "PUT",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"productId\": \"PHONE-101\",\n  \"availableQuantity\": 100\n}"},
+            "url": "{{baseUrl}}/api/inventory/PHONE-101"
+          }
+        },
+        {"name": "List Products", "request": {"method": "GET", "url": "{{baseUrl}}/api/products"}}
+      ]
+    },
+    {
+      "name": "Order Saga",
+      "item": [
+        {
+          "name": "Create Order",
+          "event": [{"listen": "test", "script": {"exec": ["pm.collectionVariables.set('orderId', pm.response.json().orderId);"]}}],
+          "request": {
+            "method": "POST",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"items\": [\n    {\"productId\": \"PHONE-101\", \"quantity\": 1}\n  ]\n}"},
+            "url": "{{baseUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "Get Order",
+          "request": {"method": "GET", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]}, "url": "{{baseUrl}}/api/orders/{{orderId}}"}
+        },
+        {
+          "name": "Get Payment",
+          "request": {"method": "GET", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]}, "url": "{{baseUrl}}/api/payments/orders/{{orderId}}"}
+        }
+      ]
+    }
+  ]
+}
