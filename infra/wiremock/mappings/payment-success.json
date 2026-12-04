@@ -1,0 +1,10 @@
+{
+  "request": { "method": "POST", "urlPath": "/provider/payments" },
+  "response": {
+    "status": 200,
+    "jsonBody": { "approved": true, "providerReference": "WIREMOCK-TXN" },
+    "headers": { "Content-Type": "application/json" },
+    "fixedDelayMilliseconds": 100
+  }
+}
+
