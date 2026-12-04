@@ -1,0 +1,21 @@
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  ai:
+    mcp:
+      server:
+        name: phone-retail
+        version: 1.0.0
+        stdio: true
+        type: SYNC
+logging:
+  pattern:
+    console: ""
+retail:
+  gateway: ${RETAIL_GATEWAY:http://localhost:8080}
+  token-url: ${RETAIL_TOKEN_URL:http://localhost:8180/realms/phone-retail/protocol/openid-connect/token}
+  client-id: ${RETAIL_CLIENT_ID:phone-retail-ui}
+  username: ${RETAIL_USERNAME:retail-admin}
+  password: ${RETAIL_PASSWORD:}
+  allow-orders: ${RETAIL_ALLOW_ORDERS:false}
